@@ -29,7 +29,10 @@
           </form>
           <small>CSV only · up to 5 MB</small>
         </section>
-        <div class="side-bottom">Your files stay on this machine.</div>
+        <div class="side-bottom">
+          <%= process.env.VERCEL ? 'Uploads are temporary and are not saved.' :
+          'Your files stay on this machine.' %>
+        </div>
       </aside>
       <section class="content">
         <header class="topbar">

@@ -6,7 +6,7 @@ previewing numeric columns as a chart.
 
 ## Setup
 
-Requires Node.js 18+.
+Requires Node.js 24.
 
 ```sh
 npm install
@@ -14,8 +14,14 @@ npm start
 ```
 
 Visit `http://localhost:3000`. Run `npm run dev` for automatic restart during
-development. Uploaded files are stored in `uploads/`; each file is limited to 5
-MB.
+development. Locally, uploaded files are stored in `uploads/`; each file is
+limited to 5 MB.
+
+## Vercel preview
+
+The `development` branch is intended for Vercel Preview deployments. CSV files
+are processed in memory and are not saved on Vercel. Uploads must be repeated
+after refreshing the page or opening a new session.
 
 ## Structure
 
@@ -25,8 +31,8 @@ src/
   models/         CSV parsing and upload directory access
   routes/         Multer upload and page routes
   views/          EJS page with dynamic table headings
-  public/css/     Responsive styles
-  public/js/      Browser search, sorting, pagination, chart
+public/css/       Responsive styles
+public/js/        Browser search, sorting, pagination, chart
 uploads/          Local uploaded CSVs (ignored by Git)
 ```
 

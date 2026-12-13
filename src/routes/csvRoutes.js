@@ -4,7 +4,7 @@ const path = require("node:path");
 const { uploadDir } = require("../models/csvModel");
 const controller = require("../controllers/csvController");
 
-const storage = multer.diskStorage({
+const diskStorage = multer.diskStorage({
   destination: (_req, _file, callback) => callback(null, uploadDir),
   filename: (_req, file, callback) => {
     const safe = path
@@ -13,6 +13,7 @@ const storage = multer.diskStorage({
     callback(null, `${Date.now()}-${safe}`);
   },
 });
+const storage = process.env.VERCEL ? multer.memoryStorage() : diskStorage;
 const upload = multer({
   storage,
   limits: { fileSize: 5 * 1024 * 1024 },

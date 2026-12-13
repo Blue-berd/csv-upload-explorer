@@ -7,7 +7,7 @@ const port = Number(process.env.PORT) || 3000;
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 app.use(express.urlencoded({ extended: false }));
-app.use("/assets", express.static(path.join(__dirname, "public")));
+app.use("/assets", express.static(path.join(__dirname, "../public")));
 app.use("/", csvRoutes);
 app.use((error, _req, res, _next) => {
   if (

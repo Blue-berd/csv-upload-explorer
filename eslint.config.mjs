@@ -24,7 +24,7 @@ export default [
     },
   },
   {
-    files: ["src/public/js/**/*.js"],
+    files: ["public/js/**/*.js"],
     languageOptions: {
       sourceType: "script",
       globals: globals.browser,

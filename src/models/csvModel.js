@@ -1,10 +1,11 @@
-const fs = require("node:fs");
 const path = require("node:path");
+const fs = require("node:fs");
 const { parse } = require("csv-parse/sync");
 const uploadDir = path.join(__dirname, "../../uploads");
-fs.mkdirSync(uploadDir, { recursive: true });
+if (!process.env.VERCEL) fs.mkdirSync(uploadDir, { recursive: true });
 
 function listFiles() {
+  if (process.env.VERCEL || !fs.existsSync(uploadDir)) return [];
   return fs
     .readdirSync(uploadDir)
     .filter((name) => name.toLowerCase().endsWith(".csv"))
@@ -24,7 +25,11 @@ function readCsv(name) {
     return null;
   const filePath = path.join(uploadDir, name);
   if (!fs.existsSync(filePath)) return null;
-  const records = parse(fs.readFileSync(filePath), {
+  return parseCsv(fs.readFileSync(filePath));
+}
+
+function parseCsv(contents) {
+  const records = parse(contents, {
     bom: true,
     skip_empty_lines: true,
     relax_column_count: true,
@@ -44,4 +49,4 @@ function readCsv(name) {
   return { headers, rows };
 }
 
-module.exports = { uploadDir, listFiles, readCsv };
+module.exports = { uploadDir, listFiles, readCsv, parseCsv };
