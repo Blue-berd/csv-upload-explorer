@@ -1,3 +1,160 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sheetwise — CSV workspace</title><link rel="stylesheet" href="/assets/css/app.css"></head>
-<body><main class="app"><aside class="sidebar"><a class="brand" href="/">▦ <span>sheetwise</span></a><p class="side-label">YOUR WORKSPACE</p><a class="side-link active" href="/">▤ <span>CSV files</span><b><%= files.length %></b></a><section class="upload-card"><div class="upload-icon">↑</div><h2>Bring your data</h2><p>Upload a comma-separated values file to explore it here.</p><form action="/upload" method="post" enctype="multipart/form-data"><label class="file-picker">Choose CSV<input type="file" name="csvFile" accept=".csv,text/csv" required></label><button type="submit">Upload file</button></form><small>CSV only · up to 5 MB</small></section><div class="side-bottom">Your files stay on this machine.</div></aside><section class="content"><header class="topbar"><span>WORKSPACE <b>/</b> DATA LIBRARY</span><span class="avatar">JS</span></header><div class="page-heading"><div><div class="eyebrow">YOUR DATA, MADE CLEAR</div><h1>CSV workspace</h1><p>Upload, search, sort, and explore your tabular data.</p></div><div class="file-count"><strong><%= files.length %></strong><span>FILES</span></div></div><% if (error) { %><div class="error"><%= error %></div><% } %><div class="workspace-grid"><section class="file-list"><div class="section-title"><h2>Uploaded files</h2><span><%= files.length %> total</span></div><% if (!files.length) { %><div class="empty-files"><span>▤</span><strong>No files yet</strong><p>Upload a CSV to see it in your workspace.</p></div><% } %><% files.forEach((file) => { %><a class="file-row <%= selectedName === file.name ? 'selected' : '' %>" href="/?file=<%= encodeURIComponent(file.name) %>"><span class="csv-icon">CSV</span><span class="file-name"><strong><%= file.name.replace(/^\d+-/, '') %></strong><small><%= (file.size / 1024).toFixed(1) %> KB · <%= new Date(file.uploadedAt).toLocaleDateString() %></small></span><span class="row-arrow">›</span></a><% }) %></section><section class="data-panel"><% if (selectedData) { %><div class="data-heading"><div><div class="eyebrow">FILE PREVIEW</div><h2><%= selectedName.replace(/^\d+-/, '') %></h2><p><%= selectedData.rows.length %> records · <%= selectedData.headers.length %> columns</p></div><span class="live-badge">● READY</span></div><div class="table-tools"><label class="search"><span>⌕</span><input id="tableSearch" placeholder="Search rows…" aria-label="Search rows"></label><label class="chart-select">CHART COLUMN<select id="chartColumn"><% selectedData.headers.forEach((header) => { %><option value="<%= header %>"><%= header %></option><% }) %></select></label></div><div class="chart-card"><canvas id="dataChart" height="120"></canvas></div><div class="table-wrap"><table id="dataTable"><thead><tr><% selectedData.headers.forEach((header) => { %><th><button class="sort-button" data-column="<%= header %>"><%= header %><span>↕</span></button></th><% }) %></tr></thead><tbody><% selectedData.rows.forEach((row) => { %><tr><% selectedData.headers.forEach((header) => { %><td><%= row[header] %></td><% }) %></tr><% }) %></tbody></table></div><div class="pagination"><span id="pageInfo"></span><div><button id="prevPage">←</button><button id="nextPage">→</button></div></div><script id="csvData" type="application/json"><%- JSON.stringify(selectedData).replace(/</g, '\\u003c') %></script><% } else { %><div class="empty-data"><span>✳</span><h2>Your data will appear here</h2><p>Select an uploaded CSV file or upload a new one to get started.</p></div><% } %></section></div><footer>Sheetwise <span>·</span> a calm space for curious data</footer></section></main><script src="/assets/js/app.js" defer></script></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Sheetwise — CSV workspace</title>
+    <link rel="stylesheet" href="/assets/css/app.css" />
+  </head>
+  <body>
+    <main class="app">
+      <aside class="sidebar">
+        <a class="brand" href="/">▦ <span>sheetwise</span></a>
+        <p class="side-label">YOUR WORKSPACE</p>
+        <a class="side-link active" href="/"
+          >▤ <span>CSV files</span><b><%= files.length %></b></a
+        >
+        <section class="upload-card">
+          <div class="upload-icon">↑</div>
+          <h2>Bring your data</h2>
+          <p>Upload a comma-separated values file to explore it here.</p>
+          <form action="/upload" method="post" enctype="multipart/form-data">
+            <label class="file-picker"
+              >Choose CSV<input
+                type="file"
+                name="csvFile"
+                accept=".csv,text/csv"
+                required /></label
+            ><button type="submit">Upload file</button>
+          </form>
+          <small>CSV only · up to 5 MB</small>
+        </section>
+        <div class="side-bottom">Your files stay on this machine.</div>
+      </aside>
+      <section class="content">
+        <header class="topbar">
+          <span>WORKSPACE <b>/</b> DATA LIBRARY</span
+          ><span class="avatar">JS</span>
+        </header>
+        <div class="page-heading">
+          <div>
+            <div class="eyebrow">YOUR DATA, MADE CLEAR</div>
+            <h1>CSV workspace</h1>
+            <p>Upload, search, sort, and explore your tabular data.</p>
+          </div>
+          <div class="file-count">
+            <strong><%= files.length %></strong><span>FILES</span>
+          </div>
+        </div>
+        <% if (error) { %>
+        <div class="error"><%= error %></div>
+        <% } %>
+        <div class="workspace-grid">
+          <section class="file-list">
+            <div class="section-title">
+              <h2>Uploaded files</h2>
+              <span
+                ><%= files.length %>
+                total</span
+              >
+            </div>
+            <% if (!files.length) { %>
+            <div class="empty-files">
+              <span>▤</span><strong>No files yet</strong>
+              <p>Upload a CSV to see it in your workspace.</p>
+            </div>
+            <% } %><% files.forEach((file) => { %><a
+              class="file-row <%= selectedName === file.name ? 'selected' : '' %>"
+              href="/?file=<%= encodeURIComponent(file.name) %>"
+              ><span class="csv-icon">CSV</span
+              ><span class="file-name"
+                ><strong><%= file.name.replace(/^\d+-/, '') %></strong
+                ><small
+                  ><%= (file.size / 1024).toFixed(1) %>
+                  KB ·
+                  <%= new Date(file.uploadedAt).toLocaleDateString() %></small
+                ></span
+              ><span class="row-arrow">›</span></a
+            ><% }) %>
+          </section>
+          <section class="data-panel">
+            <% if (selectedData) { %>
+            <div class="data-heading">
+              <div>
+                <div class="eyebrow">FILE PREVIEW</div>
+                <h2><%= selectedName.replace(/^\d+-/, '') %></h2>
+                <p>
+                  <%= selectedData.rows.length %> records · <%=
+                  selectedData.headers.length %> columns
+                </p>
+              </div>
+              <span class="live-badge">● READY</span>
+            </div>
+            <div class="table-tools">
+              <label class="search"
+                ><span>⌕</span
+                ><input
+                  id="tableSearch"
+                  placeholder="Search rows…"
+                  aria-label="Search rows" /></label
+              ><label class="chart-select"
+                >CHART COLUMN<select id="chartColumn">
+                  <% selectedData.headers.forEach((header) => { %>
+                  <option value="<%= header %>"><%= header %></option>
+                  <% }) %>
+                </select></label
+              >
+            </div>
+            <div class="chart-card">
+              <canvas id="dataChart" height="120"></canvas>
+            </div>
+            <div class="table-wrap">
+              <table id="dataTable">
+                <thead>
+                  <tr>
+                    <% selectedData.headers.forEach((header) => { %>
+                    <th>
+                      <button class="sort-button" data-column="<%= header %>">
+                        <%= header %><span>↕</span>
+                      </button>
+                    </th>
+                    <% }) %>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% selectedData.rows.forEach((row) => { %>
+                  <tr>
+                    <% selectedData.headers.forEach((header) => { %>
+                    <td><%= row[header] %></td>
+                    <% }) %>
+                  </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+            <div class="pagination">
+              <span id="pageInfo"></span>
+              <div>
+                <button id="prevPage">←</button><button id="nextPage">→</button>
+              </div>
+            </div>
+            <script id="csvData" type="application/json">
+              <%- JSON.stringify(selectedData).replace(/</g, '\\u003c') %>
+            </script>
+            <% } else { %>
+            <div class="empty-data">
+              <span>✳</span>
+              <h2>Your data will appear here</h2>
+              <p>
+                Select an uploaded CSV file or upload a new one to get started.
+              </p>
+            </div>
+            <% } %>
+          </section>
+        </div>
+        <footer>Sheetwise <span>·</span> a calm space for curious data</footer>
+      </section>
+    </main>
+    <script src="/assets/js/app.js" defer></script>
+  </body>
+</html>
